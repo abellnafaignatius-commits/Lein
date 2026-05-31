@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0f1c">
+    <meta name="description" content="Sistem Check-In/Out dengan QR Scanner - GRATIS & HTTPS">
+    <title>ScanTrac Free | Check-In/Out QR Scanner</title>
+    <!-- Semua resource via HTTPS, gratis -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1c, #02060c);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .app {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .header {
+            backdrop-filter: blur(16px);
+            background: rgba(12, 20, 35, 0.7);
+            border-radius: 2rem;
+            padding: 1rem 1.8rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .logo h1 {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #c0e0ff, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo p {
+            font-size: 0.7rem;
+            color: #8da3cf;
+        }
+        .stats {
+            display: flex;
+            gap: 24px;
+            background: #0c1122aa;
+            padding: 6px 20px;
+            border-radius: 40px;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #60a5fa;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.6rem;
+        }
+        .card {
+            background: rgba(8, 14, 26, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1.2rem 1.5rem;
+            background: rgba(0, 10, 25, 0.5);
+            border-bottom: 1px solid #1e2a4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #eef3ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .scanner-container {
+            background: #000000;
+            border-radius: 1.4rem;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 0 2px #1e3a5f;
+            min-height: 280px;
+        }
+        #reader {
+            width: 100%;
+            min-height: 280px;
+            background: #000;
+        }
+        .scanner-control {
+            display: flex;
+            gap: 12px;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #1e2b3f;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #d9e6ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2d4070;
+        }
+        button.primary {
+            background: #0f3b6f;
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 8px #3b82f640;
+        }
+        button.danger { background: #4a2121; border-color: #f97316; }
+        .manual-section {
+            background: #0b1122c9;
+            border-radius: 1.4rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        .input-group {
+            display: flex;
+            gap: 0.7rem;
+            margin-top: 10px;
+        }
+        input {
+            flex: 1;
+            background: #010517;
+            border: 1px solid #2d4470;
+            padding: 0.8rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .active-table-wrapper {
+            overflow-x: auto;
+            border-radius: 1rem;
+            background: #0a1020;
+        }
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .mini-table th, .mini-table td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #1f2a4a;
+            font-size: 0.8rem;
+            color: #cbd5f0;
+        }
+        .badge-active {
+            background: #0f4b2e;
+            color: #b0f3b0;
+            padding: 0.2rem 0.7rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+        }
+        .log-list {
+            max-height: 260px;
+            overflow-y: auto;
+            margin-top: 0.5rem;
+        }
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid #1f2a44;
+            font-size: 0.75rem;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2a3edd;
+            backdrop-filter: blur(20px);
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            color: white;
+            z-index: 2000;
+            font-size: 0.85rem;
+            border-left: 4px solid #3b82f6;
+            pointer-events: none;
+        }
+        @media (max-width: 780px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .cam-status {
+            font-size: 0.7rem;
+            background: #030b16;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+        .error-box {
+            background: #771c1c80;
+            border-radius: 1rem;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: #ffb3b3;
+        }
+        .secure-badge {
+            background: #0f3b2c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4a6582;
+        }
+        .deploy-info {
+            background: #0a1a2a;
+            padding: 10px;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div class="logo">
+            <h1><i class="fas fa-qrcode"></i> ScanTrac Free</h1>
+            <p><i class="fas fa-globe"></i> 100% Gratis • HTTPS Otomatis</p>
+        </div>
+        <div class="stats">
+            <div class="stat-item"><div class="stat-number" id="statActive">0</div><div class="stat-label">Aktif</div></div>
+            <div class="stat-item"><div class="stat-number" id="statTotal">0</div><div class="stat-label">Transaksi</div></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-camera"></i> Kamera HP</h2>
+                <div class="cam-status" id="camStatus"><i class="fas fa-dot-circle"></i> Tidak aktif</div>
+            </div>
+            <div class="card-body">
+                <div class="scanner-container">
+                    <div id="reader"></div>
+                </div>
+                <div class="scanner-control">
+                    <button id="startCamBtn" class="primary"><i class="fas fa-play"></i> Mulai Kamera</button>
+                    <button id="stopCamBtn"><i class="fas fa-stop"></i> Hentikan</button>
+                    <button id="switchCamBtn" style="background:#2c3e66;"><i class="fas fa-sync-alt"></i> Ganti Kamera</button>
+                </div>
+                <div id="cameraErrorMsg" class="error-box" style="display:none;"></div>
+                <div class="manual-section">
+                    <div><i class="fas fa-keyboard"></i> <strong>Manual ID</strong></div>
+                    <div class="input-group">
+                        <input type="text" id="manualId" placeholder="Contoh: EMP-001, GUEST-123" autocomplete="off">
+                        <button id="manualActionBtn" class="primary"><i class="fas fa-check"></i> Proses</button>
+                    </div>
+                    <div id="lastScanInfo" style="margin-top: 12px; font-size:0.75rem; color:#9bb3e0;"><i class="fas fa-info-circle"></i> Siap scan</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-clipboard-list"></i> Manajemen Check</h2>
+                <button id="exportCsvBtn" style="background:#1f3b5c;"><i class="fas fa-download"></i> CSV</button>
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 1.2rem;">
+                    <h3><i class="fas fa-users"></i> Check-in Aktif <span id="activeCountBadge" class="badge-active" style="background:#2563eb;">0</span></h3>
+                    <div class="active-table-wrapper">
+                        <table class="mini-table" id="activeTable">
+                            <thead><tr><th>ID</th><th>Waktu Check-in</th><th>Durasi</th></tr></thead>
+                            <tbody id="activeTbody"><tr><td colspan="3" style="text-align:center;">Tidak ada</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3><i class="fas fa-history"></i> Log Aktivitas</h3>
+                    <div class="log-list" id="logListContainer"><div style="text-align:center;padding:1rem;">Belum ada transaksi</div></div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 1rem;">
+                    <button id="resetDataBtn" class="danger"><i class="fas fa-trash-alt"></i> Reset Semua</button>
+                    <button id="refreshDurationBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="deploy-info">
+        🚀 <strong>GRATIS & SIAP DEPLOY</strong> — Upload file ini ke 
+        <a href="https://vercel.com" target="_blank" style="color:#60a5fa;">Vercel</a>, 
+        <a href="https://netlify.com" target="_blank" style="color:#60a5fa;">Netlify</a>, atau 
+        <a href="https://github.com" target="_blank" style="color:#60a5fa;">GitHub Pages</a> (semua gratis + HTTPS).<br>
+        ✅ Setelah deploy, web bisa diakses publik via Google dan kamera berfungsi resmi.
+    </div>
+    <footer>
+        🔒 <strong>HTTPS Resmi & GRATIS</strong> | Izin kamera sesuai standar browser | Data tersimpan di localStorage perangkat.
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // Cek HTTPS
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isSecure) {
+            const footer = document.querySelector('footer');
+            const warn = document.createElement('div');
+            warn.style.background = '#a16207';
+            warn.style.padding = '8px';
+            warn.style.borderRadius = '1rem';
+            warn.style.marginBottom = '1rem';
+            warn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> PERINGATAN: Akses via HTTP. Kamera tidak akan berfungsi. Deploy ke hosting gratis (Vercel/Netlify) untuk HTTPS otomatis.';
+            document.querySelector('.app').prepend(warn);
+        } else {
+            const header = document.querySelector('.header');
+            const secureBadge = document.createElement('div');
+            secureBadge.className = 'secure-badge';
+            secureBadge.innerHTML = '<i class="fas fa-shield-alt"></i> Koneksi Aman (HTTPS)';
+            header.appendChild(secureBadge);
+        }
+
+        // Data state
+        let activeCheckins = {};
+        let transactionLogs = [];
+        let qrScanner = null;
+        let isScanning = false;
+        let processLock = false;
+        let lastScanned = { id: "", time: 0 };
+        let currentFacingMode = "environment";
+        let timerInterval = null;
+
+        // DOM
+        const activeTbody = document.getElementById('activeTbody');
+        const logListContainer = document.getElementById('logListContainer');
+        const statActiveSpan = document.getElementById('statActive');
+        const statTotalSpan = document.getElementById('statTotal');
+        const activeCountBadge = document.getElementById('activeCountBadge');
+        const lastScanInfoDiv = document.getElementById('lastScanInfo');
+        const camStatusSpan = document.getElementById('camStatus');
+        const cameraErrorDiv = document.getElementById('cameraErrorMsg');
+        const startCamBtn = document.getElementById('startCamBtn');
+        const stopCamBtn = document.getElementById('stopCamBtn');
+        const switchCamBtn = document.getElementById('switchCamBtn');
+        const manualActionBtn = document.getElementById('manualActionBtn');
+        const manualIdInput = document.getElementById('manualId');
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const refreshDurationBtn = document.getElementById('refreshDurationBtn');
+
+        function formatDateTime(date = new Date()) {
+            return date.toLocaleString('id-ID', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        }
+        function calculateDuration(startMs) {
+            let diff = Date.now() - startMs;
+            if (diff < 0) return '0 detik';
+            let sec = Math.floor(diff / 1000);
+            let hours = Math.floor(sec / 3600);
+            let minutes = Math.floor((sec % 3600) / 60);
+            let seconds = sec % 60;
+            if (hours > 0) return `${hours} jam ${minutes} m`;
+            if (minutes > 0) return `${minutes} menit ${seconds} d`;
+            return `${seconds} detik`;
+        }
+        function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+        
+        function showToast(msg, isError = false) {
+            let existing = document.querySelector('.toast');
+            if(existing) existing.remove();
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = isError ? '#aa2e2edd' : '#1f4b3edd';
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-bell'}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+
+        function playBeep() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 880;
+                gain.gain.value = 0.15;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch(e) {}
+            if (navigator.vibrate) navigator.vibrate(80);
+        }
+
+        function persistData() {
+            localStorage.setItem('scantrac_free_data', JSON.stringify({ active: activeCheckins, logs: transactionLogs }));
+        }
+        function loadData() {
+            let raw = localStorage.getItem('scantrac_free_data');
+            if (!raw) return;
+            try {
+                let data = JSON.parse(raw);
+                if (data.active) activeCheckins = data.active;
+                if (Array.isArray(data.logs)) transactionLogs = data.logs;
+            } catch(e) {}
+        }
+
+        function renderActiveTable() {
+            let keys = Object.keys(activeCheckins);
+            statActiveSpan.innerText = keys.length;
+            activeCountBadge.innerText = keys.length;
+            if (keys.length === 0) {
+                activeTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">✨ Tidak ada check-in aktif</td></tr>';
+                return;
+            }
+            let html = '';
+            for (let uid of keys) {
+                let item = activeCheckins[uid];
+                let dur = calculateDuration(item.checkinTime);
+                html += `<tr><td><strong>${escapeHtml(uid)}</strong></td><td>${item.formatted || formatDateTime(new Date(item.checkinTime))}</td><td><span class="badge-active">⏱️ ${dur}</span></td></tr>`;
+            }
+            activeTbody.innerHTML = html;
+        }
+        function renderLogs() {
+            statTotalSpan.innerText = transactionLogs.length;
+            if (transactionLogs.length === 0) {
+                logListContainer.innerHTML = '<div style="text-align:center; padding:1rem;">📭 Belum ada transaksi</div>';
+                return;
+            }
+            let logsHtml = '';
+            [...transactionLogs].reverse().forEach(log => {
+                let icon = log.action === 'checkin' ? '<i class="fas fa-sign-in-alt" style="color:#4ade80;"></i>' : '<i class="fas fa-sign-out-alt" style="color:#f97316;"></i>';
+                let actText = log.action === 'checkin' ? 'CHECK-IN' : 'CHECK-OUT';
+                logsHtml += `<div class="log-entry">
+                                <div><span style="font-weight:bold;">${escapeHtml(log.id)}</span> ${icon} ${actText}</div>
+                                <div class="timestamp">${log.timestamp}</div>
+                                <div>${log.durationText ? `<span class="badge-active">${log.durationText}</span>` : '-'}</div>
+                             </div>`;
+            }); 
+            logListContainer.innerHTML = logsHtml;
+        }
+
+        function processUserAction(userId, source = 'scan') {
+            if (!userId || userId.trim() === "") return false;
+            userId = userId.trim();
+            if (processLock) { showToast("Proses sedang berjalan...", true); return false; }
+            if (source === 'scan' && lastScanned.id === userId && (Date.now() - lastScanned.time) < 1300) {
+                showToast(`⚠️ Duplikat scan: ${userId}`, true);
+                return false;
+            }
+            processLock = true;
+            lastScanned = { id: userId, time: Date.now() };
+            const now = new Date();
+            const nowStr = formatDateTime(now);
+            const isCheckedIn = activeCheckins.hasOwnProperty(userId);
+            
+            if (!isCheckedIn) {
+                activeCheckins[userId] = { checkinTime: now.getTime(), formatted: nowStr };
+                transactionLogs.push({ id: userId, action: 'checkin', timestamp: nowStr, durationText: null });
+                showToast(`✅ CHECK-IN : ${userId}`, false);
+                playBeep();
+            } else {
+                let startMs = activeCheckins[userId].checkinTime;
+                let durationStr = calculateDuration(startMs);
+                delete activeCheckins[userId];
+                transactionLogs.push({ id: userId, action: 'checkout', timestamp: nowStr, durationText: durationStr });
+                showToast(`🔚 CHECK-OUT : ${userId} (${durationStr})`, false);
+                playBeep();
+            }
+            renderActiveTable();
+            renderLogs();
+            persistData();
+            lastScanInfoDiv.innerHTML = `<i class="fas fa-qrcode"></i> Terakhir: <strong>${escapeHtml(userId)}</strong> — ${!isCheckedIn ? 'Check-in' : 'Check-out'} (${new Date().toLocaleTimeString()})`;
+            setTimeout(() => { processLock = false; }, 800);
+            return true;
+        }
+
+        // Kamera
+        async function destroyScanner() {
+            if (qrScanner && qrScanner.isScanning) {
+                try { await qrScanner.stop(); } catch(e) {}
+            }
+            if (qrScanner) {
+                try { await qrScanner.clear(); } catch(e) {}
+                qrScanner = null;
+            }
+            isScanning = false;
+        }
+        async function initScannerInstance() {
+            if (!qrScanner) qrScanner = new Html5Qrcode("reader");
+            return qrScanner;
+        }
+        async function requestCameraPermission() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Browser tidak support kamera.");
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            stream.getTracks().forEach(track => track.stop());
+            return true;
+        }
+        async function startCameraWithMode(facingMode) {
+            if (!isSecure) {
+                showToast("HTTPS diperlukan untuk kamera", true);
+                cameraErrorDiv.style.display = 'block';
+                cameraErrorDiv.innerHTML = "<i class='fas fa-lock'></i> Akses kamera hanya melalui HTTPS. Deploy ke Vercel/Netlify (gratis).";
+                return;
+            }
+            await destroyScanner();
+            cameraErrorDiv.style.display = 'none';
+            try {
+                await requestCameraPermission();
+                const scanner = await initScannerInstance();
+                const devices = await Html5Qrcode.getCameras();
+                if (devices.length === 0) throw new Error("Tidak ada kamera");
+                let selectedDeviceId = null;
+                if (facingMode === 'environment') {
+                    let backCam = devices.find(dev => dev.label.toLowerCase().includes('back') || dev.label.toLowerCase().includes('rear'));
+                    if (backCam) selectedDeviceId = backCam.id;
+                } else {
+                    let frontCam = devices.find(dev => dev.label.toLowerCase().includes('front') || dev.label.toLowerCase().includes('face'));
+                    if (frontCam) selectedDeviceId = frontCam.id;
+                }
+                if (!selectedDeviceId && devices.length > 0) selectedDeviceId = devices[0].id;
+                const config = { fps: 12, qrbox: { width: 280, height: 280 }, aspectRatio: 1.0 };
+                await scanner.start({ facingMode: facingMode, deviceId: selectedDeviceId }, config,
+                    (decodedText) => processUserAction(decodedText, 'scan'),
+                    () => {}
+                );
+                isScanning = true;
+                camStatusSpan.innerHTML = `<i class="fas fa-video"></i> Aktif (${facingMode === 'environment' ? 'Belakang' : 'Depan'}) <i class="fas fa-circle" style="color:#22c55e;"></i>`;
+                showToast(`Kamera siap, arahkan ke QR/Barcode`, false);
+            } catch (err) {
+                let errorMsg = err.message || "Gagal akses kamera.";
+                if (err.toString().includes("NotAllowedError")) errorMsg = "Izin kamera ditolak. Berikan izin.";
+                cameraErrorDiv.style.display = 'block';
+                cameraErrorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${errorMsg}`;
+                camStatusSpan.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Gagal`;
+                isScanning = false;
+                showToast(errorMsg, true);
+            }
+        }
+        async function startCamera() { if (isScanning) { showToast("Kamera sudah berjalan", false); return; } await startCameraWithMode(currentFacingMode); }
+        async function stopCamera() { if (!isScanning) { showToast("Kamera tidak aktif", false); return; } await destroyScanner(); camStatusSpan.innerHTML = '<i class="fas fa-dot-circle"></i> Tidak aktif'; showToast("Kamera dihentikan", false); }
+        async function switchCamera() { if (!isSecure) { showToast("Ganti kamera butuh HTTPS", true); return; } currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment'; await startCameraWithMode(currentFacingMode); }
+        function manualProcess() { let id = manualIdInput.value.trim(); if (id === "") { showToast("Masukkan ID", true); return; } processUserAction(id, 'manual'); manualIdInput.value = ""; }
+        function resetAll() { if (confirm("Reset semua data?")) { activeCheckins = {}; transactionLogs = []; persistData(); renderActiveTable(); renderLogs(); showToast("Semua data direset", false); } }
+        function exportCSV() { if (transactionLogs.length === 0) { showToast("Tidak ada data", true); return; } let rows = [["ID", "Aksi", "Timestamp", "Durasi"]]; for (let log of transactionLogs) { rows.push([`"${log.id}"`, log.action === 'checkin' ? "CHECK-IN" : "CHECK-OUT", `"${log.timestamp}"`, log.durationText || "-"]); } let csv = rows.map(r => r.join(",")).join("\n"); let blob = new Blob(["\uFEFF" + csv], { type: "text/csv" }); let link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `scantrac_log_${Date.now()}.csv`; link.click(); URL.revokeObjectURL(link); showToast("CSV diekspor", false); }
+        function startTimer() { if (timerInterval) clearInterval(timerInterval); timerInterval = setInterval(() => { if (Object.keys(activeCheckins).length > 0) renderActiveTable(); }, 1000); }
+
+        window.addEventListener('load', async () => {
+            loadData();
+            renderActiveTable();
+            renderLogs();
+            startTimer();
+            startCamBtn.addEventListener('click', startCamera);
+            stopCamBtn.addEventListener('click', stopCamera);
+            switchCamBtn.addEventListener('click', switchCamera);
+            manualActionBtn.addEventListener('click', manualProcess);
+            resetDataBtn.addEventListener('click', resetAll);
+            exportCsvBtn.addEventListener('click', exportCSV);
+            refreshDurationBtn.addEventListener('click', () => renderActiveTable());
+            manualIdInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') manualProcess(); });
+            await initScannerInstance();
+            lastScanInfoDiv.innerHTML = "<i class='fas fa-check-circle'></i> Siap. Tekan 'Mulai Kamera' (HTTPS aktif).";
+        });
+        window.addEventListener('beforeunload', async () => { if (qrScanner && isScanning) await qrScanner.stop(); });
+    })();
+</script>
+</body>
+</html>
